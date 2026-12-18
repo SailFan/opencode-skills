@@ -21,6 +21,7 @@
 """
 
 import json
+import re
 import sys
 import uuid
 import zipfile
@@ -447,33 +448,20 @@ def get_theme():
     }
 
 
-def main():
-    if len(sys.argv) < 2:
-        print("用法: python yaml-to-xmind.py <yaml文件路径> [输出目录]")
-        sys.exit(1)
+CASE_NUM_RE = re.compile(r"^(\d+)、")
 
-    yaml_path = Path(sys.argv[1]).resolve()
-    output_dir = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else yaml_path.parent
 
-    try:
-        doc = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
-    except Exception as e:
-        print(f"YAML 解析失败: {e}")
-        sys.exit(1)
-    if not isinstance(doc, dict):
-        print("YAML 文件为空或结构不正确")
-        sys.exit(1)
+def max_case_num(nodes):
+    nums = []
+    for n in nodes:
+        m = CASE_NUM_RE.match(str(n.get("title", "")))
+        if m:
+            nums.append(int(m.group(1)))
+    return max(nums) if nums else 0
 
-    errors = validate(doc)
-    if errors:
-        print(f"校验失败（{len(errors)} 处）：")
-        for e in errors:
-            print(f"  - {e}")
-        sys.exit(1)
 
-    root_name = (doc.get("meta") or {}).get("requirement") or "测试用例"
+def build_new_sheet(doc, root_name):
     top_nodes = []
-
     groups = doc.get("groups")
     if isinstance(groups, list) and groups:
         for gi, g in enumerate(groups):
@@ -500,7 +488,7 @@ def main():
         "children": {"attached": top_nodes},
     }
 
-    sheet = {
+    return {
         "id": uid(),
         "revisionId": uid(),
         "class": "sheet",
@@ -520,6 +508,98 @@ def main():
         "theme": get_theme(),
     }
 
+
+def append_to_xmind(target, doc):
+    with zipfile.ZipFile(target) as zf:
+        entries = {name: zf.read(name) for name in zf.namelist() if not name.endswith("/")}
+    if "content.json" not in entries:
+        raise ValueError("目标文件不是有效的 .xmind（缺少 content.json）")
+
+    sheets = json.loads(entries["content.json"].decode("utf-8"))
+    if not sheets or not isinstance(sheets[0], dict) or "rootTopic" not in sheets[0]:
+        raise ValueError("目标 .xmind 结构不完整（缺少 rootTopic）")
+
+    root = sheets[0]["rootTopic"]
+    root_children = root.setdefault("children", {}).setdefault("attached", [])
+    groups = doc.get("groups")
+    added = 0
+
+    if isinstance(groups, list) and groups:
+        for g in groups:
+            group_node = next((n for n in root_children if n.get("title") == g["name"]), None)
+            if group_node is None:
+                color_set = MODULE_COLORS[len(root_children) % len(MODULE_COLORS)]
+                case_nodes = [build_case_node(c, ci + 1, color_set) for ci, c in enumerate(g["cases"])]
+                group_node = {
+                    "id": uid(),
+                    "title": g["name"],
+                    "style": node_style(color_set, is_module=True),
+                    "children": {"attached": case_nodes},
+                }
+                root_children.append(group_node)
+                added += len(case_nodes)
+            else:
+                existing = group_node.setdefault("children", {}).setdefault("attached", [])
+                start = max_case_num(existing) + 1
+                color_set = MODULE_COLORS[root_children.index(group_node) % len(MODULE_COLORS)]
+                for ci, c in enumerate(g["cases"]):
+                    existing.append(build_case_node(c, start + ci, color_set))
+                    added += 1
+    else:
+        start = max_case_num(root_children) + 1
+        color_set = MODULE_COLORS[0]
+        for ci, c in enumerate(doc["cases"]):
+            root_children.append(build_case_node(c, start + ci, color_set))
+            added += 1
+
+    sheets[0]["revisionId"] = uid()
+    entries["content.json"] = json.dumps(sheets, ensure_ascii=False).encode("utf-8")
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as zf:
+        for name, data in entries.items():
+            zf.writestr(name, data)
+    return added
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("用法: python yaml-to-xmind.py <yaml文件路径> [输出目录 | 目标.xmind]")
+        print("  输出目录: 生成新文件 <输出目录>/测试用例-<requirement>.xmind")
+        print("  目标.xmind 已存在: 追加测试点到该文件（保留原内容，编号续接）")
+        print("  目标.xmind 不存在: 直接生成到该路径")
+        sys.exit(1)
+
+    yaml_path = Path(sys.argv[1]).resolve()
+
+    try:
+        doc = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
+    except Exception as e:
+        print(f"YAML 解析失败: {e}")
+        sys.exit(1)
+    if not isinstance(doc, dict):
+        print("YAML 文件为空或结构不正确")
+        sys.exit(1)
+
+    errors = validate(doc)
+    if errors:
+        print(f"校验失败（{len(errors)} 处）：")
+        for e in errors:
+            print(f"  - {e}")
+        sys.exit(1)
+
+    target = Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else None
+    is_xmind_target = bool(target and target.suffix.lower() == ".xmind")
+
+    if is_xmind_target and target.exists():
+        try:
+            added = append_to_xmind(target, doc)
+        except Exception as e:
+            print(f"追加失败: {e}")
+            sys.exit(1)
+        print(f"已追加 {added} 条测试点到: {target}")
+        return
+
+    root_name = (doc.get("meta") or {}).get("requirement") or "测试用例"
+    sheet = build_new_sheet(doc, root_name)
     metadata = {
         "dataStructureVersion": "3",
         "creator": {"name": "case-mindmap", "version": "1.0.0"},
@@ -527,8 +607,14 @@ def main():
     }
     manifest = {"file-entries": {"content.json": {}, "metadata.json": {}}}
 
-    output_dir.mkdir(parents=True, exist_ok=True)
-    output_path = output_dir / f"测试用例-{root_name}.xmind"
+    if is_xmind_target:
+        output_path = target
+    else:
+        output_dir = target if target else yaml_path.parent
+        output_dir.mkdir(parents=True, exist_ok=True)
+        output_path = output_dir / f"测试用例-{root_name}.xmind"
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output_path, "w", zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("content.json", json.dumps([sheet], ensure_ascii=False))
         zf.writestr("metadata.json", json.dumps(metadata))

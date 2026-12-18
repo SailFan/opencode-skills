@@ -78,14 +78,24 @@ N、测试点标题
 
 **输出**：`<输出目录>/测试用例-<需求名>.xmind`
 
+**两种产出方式**：
+1. **生成新文件**：输出目录 → `测试用例-<需求名>.xmind`；同一需求重复生成会覆盖同名文件。
+2. **追加到历史文件**：输出目标给一个已存在的 `.xmind` 路径 → 新测试点追加进该文件，保留原内容和编号：
+   - 按分组名匹配：已有分组则追加到末尾，编号续接（最大编号 +1）；新分组从 1 开始
+   - 已有节点内容、样式不变；新节点沿用白底黑字样式
+   - 不做自动去重，追加前可用 `xmind-dump.py` 查看原结构
+
 **脚本**（由 agent 自动调用，通常无需手动执行）：
 
 ```powershell
 # PDF 解析：文本 + 每页渲染图
 python skills\case-mindmap\scripts\pdf-extract.py <pdf路径> [输出目录]
 
-# YAML → XMind
-python skills\case-mindmap\scripts\yaml-to-xmind.py <yaml路径> [输出目录]
+# YAML → XMind（新文件）
+python skills\case-mindmap\scripts\yaml-to-xmind.py <yaml路径> <输出目录>
+
+# YAML → 追加到已有 XMind
+python skills\case-mindmap\scripts\yaml-to-xmind.py <yaml路径> <已有xmind路径>
 ```
 
 ### 2. case-review
