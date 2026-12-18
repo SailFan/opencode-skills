@@ -20,7 +20,9 @@ opencode-skills/
     │   └── scripts/xmind-dump.py     # 导出 .xmind 树结构为文本
     ├── requirement-review/           # 需求预检，输出提问清单
     │   └── SKILL.md
-    └── test-data/                    # 测试数据与构造方案
+    ├── test-data/                    # 测试数据与构造方案
+    │   └── SKILL.md
+    └── skill-creator/                # 新建/维护 skill 的统一规范
         └── SKILL.md
 ```
 
@@ -121,6 +123,16 @@ python skills\case-review\scripts\xmind-dump.py <xmind路径>
 > 根据这份用例生成测试数据方案：`...\测试用例-xxx.xmind`
 
 **输出**：按场景划分的数据表 + 待确认项。不写真实生产数据或密钥。
+
+### 5. skill-creator
+
+**作用**：新建、修改、维护 OpenCode skill 的统一规范，包括目录结构、触发词写法、脚本规范、挂载验证、README 同步与提交推送。
+
+**怎么用**：
+
+> 帮我按 skill-creator 的规范新建一个 skill：xxx
+
+**输出**：符合仓库约定的 skill 目录（`SKILL.md` + 可选 `references/`、`scripts/`），并完成挂载与提交。
 
 ## 说明
 
