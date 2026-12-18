@@ -177,13 +177,13 @@ cases:
 
 ## 8. 转 XMind（agent 自动执行）
 
-生成 YAML 后由 agent 直接运行，不要把这个命令丢给用户：
+生成 YAML（临时目录）后由 agent 直接运行，不要把这个命令丢给用户：
 
 ```bash
 python skills/case-mindmap/scripts/yaml-to-xmind.py <yaml文件路径> <输出目录>
 ```
 
-输出：`<输出目录>/测试用例-<requirement>.xmind`。脚本会先校验格式，有错会列出问题并中止——此时按报错修正 YAML 后重跑。
+输出：`<输出目录>/测试用例-<requirement>.xmind`。脚本会先校验格式，有错会列出问题并中止——此时按报错修正 YAML 后重跑。转换成功后删除 YAML（用户只需要 `.xmind`）；校验失败时保留 YAML 便于修正。
 
 ## 9. 禁止事项
 
