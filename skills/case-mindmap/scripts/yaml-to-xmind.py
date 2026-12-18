@@ -48,18 +48,18 @@ def uid():
     return str(uuid.uuid4())
 
 
-def node_style(color_set, is_module=False):
+def node_style(color_set=None, is_module=False):
     return {
         "id": uid(),
         "properties": {
-            "svg:fill": color_set["border"] if is_module else color_set["fill"],
+            "svg:fill": "#FFFFFF",
             "fill-pattern": "solid",
             "border-line-width": "0pt",
-            "line-color": color_set["line"],
+            "line-color": "#000000",
             "line-width": "2pt",
             "fo:font-size": "18pt" if is_module else "14pt",
             "fo:font-weight": "bold" if is_module else "400",
-            "fo:color": "#000000" if is_module else "#FFFFFF",
+            "fo:color": "#000000",
         },
     }
 
@@ -223,9 +223,9 @@ def get_theme():
         "map": {
             "id": uid(),
             "properties": {
-                "svg:fill": "#2C2D30",
-                "multi-line-colors": "#FFF0B8 #CBFFB8 #DB8FFF #8ABEFF",
-                "color-list": "#2C2D30 #E2DFD4 #D7E3D4 #CBBCD2 #B9C3D0",
+                "svg:fill": "#FFFFFF",
+                "multi-line-colors": "#000000 #000000 #000000 #000000",
+                "color-list": "#FFFFFF #E2DFD4 #D7E3D4 #CBBCD2 #B9C3D0",
                 "line-tapered": "none",
             },
         },
@@ -236,16 +236,16 @@ def get_theme():
                 "fo:font-size": "24pt",
                 "fo:font-weight": "500",
                 "fo:font-style": "normal",
-                "fo:color": "#FFFFFF",
+                "fo:color": "#000000",
                 "fo:text-transform": "manual",
                 "fo:text-decoration": "none",
                 "fo:text-align": "center",
-                "svg:fill": "#2D3654",
+                "svg:fill": "#FFFFFF",
                 "fill-pattern": "solid",
                 "line-width": "2pt",
-                "line-color": "#4A6FA5",
+                "line-color": "#000000",
                 "line-pattern": "solid",
-                "border-line-color": "#4A6FA5",
+                "border-line-color": "#000000",
                 "border-line-width": "0pt",
                 "border-line-pattern": "solid",
                 "shape-class": "org.xmind.topicShape.roundedRect",
@@ -261,11 +261,11 @@ def get_theme():
                 "fo:font-size": "18pt",
                 "fo:font-weight": "400",
                 "fo:font-style": "normal",
-                "fo:color": "inherited",
+                "fo:color": "#000000",
                 "fo:text-transform": "manual",
                 "fo:text-decoration": "none",
                 "fo:text-align": "left",
-                "svg:fill": "inherited",
+                "svg:fill": "#FFFFFF",
                 "fill-pattern": "solid",
                 "line-width": "2pt",
                 "line-color": "inherited",
@@ -285,11 +285,11 @@ def get_theme():
                 "fo:font-size": "14pt",
                 "fo:font-weight": "400",
                 "fo:font-style": "normal",
-                "fo:color": "inherited",
+                "fo:color": "#000000",
                 "fo:text-transform": "manual",
                 "fo:text-decoration": "none",
                 "fo:text-align": "left",
-                "svg:fill": "inherited",
+                "svg:fill": "#FFFFFF",
                 "fill-pattern": "solid",
                 "line-width": "2pt",
                 "line-color": "inherited",
@@ -309,7 +309,7 @@ def get_theme():
                 "fo:font-size": "14pt",
                 "fo:font-weight": "normal",
                 "fo:font-style": "normal",
-                "fo:color": "inherited",
+                "fo:color": "#000000",
                 "fo:text-transform": "manual",
                 "fo:text-decoration": "none",
                 "fo:text-align": "center",
@@ -333,7 +333,7 @@ def get_theme():
                 "fo:font-size": "14pt",
                 "fo:font-weight": "400",
                 "fo:font-style": "normal",
-                "fo:color": "inherited",
+                "fo:color": "#000000",
                 "fo:text-transform": "manual",
                 "fo:text-decoration": "none",
                 "fo:text-align": "center",
@@ -357,7 +357,7 @@ def get_theme():
                 "fo:font-size": "14pt",
                 "fo:font-weight": "400",
                 "fo:font-style": "normal",
-                "fo:color": "inherited",
+                "fo:color": "#000000",
                 "fo:text-transform": "manual",
                 "fo:text-decoration": "none",
                 "fo:text-align": "left",
@@ -403,7 +403,7 @@ def get_theme():
                 "fo:font-size": "14pt",
                 "fo:font-weight": "400",
                 "fo:font-style": "normal",
-                "fo:color": "inherited",
+                "fo:color": "#000000",
                 "fo:text-transform": "manual",
                 "fo:text-decoration": "none",
                 "fo:text-align": "center",
@@ -431,7 +431,7 @@ def get_theme():
                 "fo:font-size": "13pt",
                 "fo:font-weight": "400",
                 "fo:font-style": "normal",
-                "fo:color": "inherited",
+                "fo:color": "#000000",
                 "fo:text-transform": "manual",
                 "fo:text-decoration": "none",
                 "fo:text-align": "center",
@@ -444,7 +444,6 @@ def get_theme():
             },
         },
         "skeletonThemeId": "e61ab87dcac9e31dc0adba85ce",
-        "colorThemeId": "Dark-#1B1E2B-MULTI_LINE_COLORS",
     }
 
 
@@ -517,7 +516,7 @@ def main():
                 "content": {"centralTopic": "org.xmind.ui.logic.right"},
             }
         ],
-        "style": {"id": uid(), "properties": {"svg:fill": "#2C2D30"}},
+        "style": {"id": uid(), "properties": {"svg:fill": "#FFFFFF"}},
         "theme": get_theme(),
     }
 
